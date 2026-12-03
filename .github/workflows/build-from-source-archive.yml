@@ -1,0 +1,51 @@
+name: Build Quant Radar Pro from source archive
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'QUANT-RADAR-PRO-SOURCE.zip'
+      - '.github/workflows/build-from-source-archive.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract Android project
+        run: |
+          test -s QUANT-RADAR-PRO-SOURCE.zip
+          mkdir -p project
+          unzip -q QUANT-RADAR-PRO-SOURCE.zip -d project
+          test -f project/gradlew
+          chmod +x project/gradlew
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: project/gradle/libs.versions.toml
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Create debug signing key
+        working-directory: project
+        run: keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Run unit tests
+        working-directory: project
+        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+      - name: Build debug APK
+        working-directory: project
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Verify APK
+        run: test -s project/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: quant-radar-pro-debug-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
