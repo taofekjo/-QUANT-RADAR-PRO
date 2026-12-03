@@ -22,8 +22,12 @@ jobs:
           chmod +x project/gradlew
           # Robolectric does not support Android 16 QPR/minor SDK 36.1 in this test setup.
           # Keep app compile/target SDK at 36; run JVM UI tests against stable API 35.
-          sed -i 's/@Config(sdk = \[36\])/@Config(sdk = [35])/' project/app/src/test/java/com/example/ExampleRobolectricTest.kt
-          grep -q '@Config(sdk = \[35\])' project/app/src/test/java/com/example/ExampleRobolectricTest.kt
+          find project/app/src/test -type f -name '*.kt' -print0 | xargs -0 sed -i 's/@Config(sdk = \[36\])/@Config(sdk = [35])/g'
+          if grep -R '@Config(sdk = \[36\])' project/app/src/test; then
+            echo 'Robolectric API 36 config remains in tests' >&2
+            exit 1
+          fi
+          grep -R '@Config(sdk = \[35\])' project/app/src/test
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
