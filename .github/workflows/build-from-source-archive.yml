@@ -28,7 +28,6 @@ jobs:
             exit 1
           fi
           grep -R '@Config(sdk = \[35\])' project/app/src/test
-          sed -i \
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
