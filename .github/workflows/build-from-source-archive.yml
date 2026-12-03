@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - 'QUANT-RADAR-PRO-SOURCE.zip'
-      - 'tools/apply-scanner-fixes.py'
       - '.github/workflows/build-from-source-archive.yml'
 permissions:
   contents: read
@@ -21,8 +20,6 @@ jobs:
           unzip -q QUANT-RADAR-PRO-SOURCE.zip -d project
           test -f project/gradlew
           chmod +x project/gradlew
-          # Apply reviewed source changes as a guarded overlay so the uploaded archive stays immutable.
-          python3 tools/apply-scanner-fixes.py
           # Robolectric does not support Android 16 QPR/minor SDK 36.1 in this test setup.
           # Keep app compile/target SDK at 36; run JVM UI tests against stable API 35.
           sed -i 's/@Config(sdk = \[36\])/@Config(sdk = [35])/' project/app/src/test/java/com/example/ExampleRobolectricTest.kt
