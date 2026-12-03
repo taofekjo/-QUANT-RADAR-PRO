@@ -20,6 +20,10 @@ jobs:
           unzip -q QUANT-RADAR-PRO-SOURCE.zip -d project
           test -f project/gradlew
           chmod +x project/gradlew
+          # Robolectric does not support Android 16 QPR/minor SDK 36.1 in this test setup.
+          # Keep app compile/target SDK at 36; run JVM UI tests against stable API 35.
+          sed -i 's/@Config(sdk = \[36\])/@Config(sdk = [35])/' project/app/src/test/java/com/example/ExampleRobolectricTest.kt
+          grep -q '@Config(sdk = \[35\])' project/app/src/test/java/com/example/ExampleRobolectricTest.kt
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
@@ -42,6 +46,16 @@ jobs:
       - name: Run unit tests
         working-directory: project
         run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quant-radar-pro-test-reports
+          path: |
+            project/app/build/test-results/testDebugUnitTest/**
+            project/app/build/reports/tests/testDebugUnitTest/**
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Build debug APK
         working-directory: project
         run: ./gradlew assembleDebug --no-daemon --stacktrace
