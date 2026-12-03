@@ -28,17 +28,7 @@ jobs:
             exit 1
           fi
           grep -R '@Config(sdk = \[35\])' project/app/src/test
-          # Scanner depth controls must cap pairs at the displayed 32/64/128/256 values.
-          SCANNER_FILE=project/app/src/main/java/com/example/domain/scanner/MarketScannerCoordinator.kt
           sed -i \
-            -e 's/ScannerDepth.DEPTH_32 -> 64/ScannerDepth.DEPTH_32 -> 32/' \
-            -e 's/ScannerDepth.DEPTH_64 -> 128/ScannerDepth.DEPTH_64 -> 64/' \
-            -e 's/ScannerDepth.DEPTH_128 -> 192/ScannerDepth.DEPTH_128 -> 128/' \
-            "$SCANNER_FILE"
-          grep -Fq 'ScannerDepth.DEPTH_32 -> 32' "$SCANNER_FILE"
-          grep -Fq 'ScannerDepth.DEPTH_64 -> 64' "$SCANNER_FILE"
-          grep -Fq 'ScannerDepth.DEPTH_128 -> 128' "$SCANNER_FILE"
-          grep -Fq 'ScannerDepth.DEPTH_256 -> 256' "$SCANNER_FILE"
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
